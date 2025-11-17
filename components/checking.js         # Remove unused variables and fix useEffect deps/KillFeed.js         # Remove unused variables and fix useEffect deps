@@ -1,0 +1,25 @@
+const Link = require('next/link');
+
+function CheckingComponent() {
+    const [defaultZoomLevel] = useState(10);
+
+    useEffect(() => {
+        // Your effect logic here
+    }, [generateColorFromId]);
+
+    return <div>Checking Component</div>;
+}
+
+export default CheckingComponent;
+
+const KillFeedComponent = () => {
+    const [multiKillCounts] = useState(0);
+
+    useEffect(() => {
+        // Your effect logic here
+    }, [lastKillTime, uniqueEntries]);
+
+    return <div>Kill Feed Component</div>;
+};
+
+export default KillFeedComponent;

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ex-Serviceman Career Portal – Demo</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    integrity="sha512-pQc9TRFnYU43E0dBDHgQy3JcI3xwnPCDrm1jWw7kC+RPcHpcXtW+O7NIzR0mJbkwsS3XwM7mX2D1Ozd5azFeg=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <style>
+    :root {
+      --military: #1d3557;
+      --civilian: #457b9d;
+      --accent: #e63946;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: #f1f4f8;
+      color: var(--military);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* ---------- HERO ANIMATION ---------- */
+    .hero {
+      width: 260px;
+      height: 260px;
+      position: relative;
+    }
+
+    .hero-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11rem;
+      transition: opacity 1s ease-in-out;
+      animation: fadeSwap 6s infinite;
+    }
+
+    .hero-icon.civilian {
+      color: var(--civilian);
+      animation-delay: 3s;
+    }
+
+    @keyframes fadeSwap {
+      0% {
+        opacity: 0;
+        transform: scale(0.6);
+      }
+      10% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      40% {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+      50% {
+        opacity: 0;
+        transform: scale(0.6);
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    /* ---------- LOGIN CARD ---------- */
+    .login-card {
+      background: #ffffff;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .login-card h2 {
+      margin-bottom: 1.2rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--military);
+    }
+
+    .login-card label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 1.1rem;
+      border: 2px solid #dde3ea;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.25s;
+    }
+
+    .login-card input:focus {
+      outline: none;
+      border-color: var(--civilian);
+    }
+
+    .login-card button {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--civilian);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .login-card button:hover {
+      background: var(--military);
+    }
+
+    .small-note {
+      margin-top: 0.8rem;
+      font-size: 0.85rem;
+      color: #6c7a89;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HERO SECTION WITH ANIMATION -->
+  <div class="hero" aria-hidden="true">
+    <!-- Soldier Helmet Icon -->
+    <div class="hero-icon soldier" title="Ex-Serviceman">
+      <i class="fas fa-helmet-safety"></i>
+    </div>
+    <!-- Briefcase Icon (Civilian) -->
+    <div class="hero-icon civilian" title="Civilian Professional">
+      <i class="fas fa-briefcase"></i>
+    </div>
+  </div>
+
+  <!-- LOGIN CARD -->
+  <section class="login-card" id="login-card">
+    <h2>Ex-Serviceman Career Portal</h2>
+    <form id="login-form">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" placeholder="Enter any username" required />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter any password" required />
+
+      <button type="submit">Login</button>
+    </form>
+    <p class="small-note">Demo mode – any credentials will grant access.</p>
+  </section>
+
+  <!-- DASHBOARD (hidden until login) -->
+  <section id="dashboard" style="display: none; width: 90%; max-width: 900px; margin-bottom: 3rem;">
+    <h2 style="text-align:center; margin: 2rem 0 1rem;">Welcome to Your Dashboard</h2>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.2rem; text-align:center;">
+      <div style="background:#fff;border-radius:10px;padding:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+        <h3>Jobs Applied</h3>
+        <p>0</p>
+      </div>
+      <div style="background:#fff;border-radius:10px;padding:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+        <h3>Match Score</h3>
+        <p>0%</p>
+      </div>
+      <div style="background:#fff;border-radius:10px;padding:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+        <h3>CVs Generated</h3>
+        <p>0</p>
+      </div>
+      <div style="background:#fff;border-radius:10px;padding:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+        <h3>Profile Strength</h3>
+        <p>0%</p>
+      </div>
+    </div>
+
+    <h3 style="margin:3rem 0 1rem;">Recommended Jobs Based on Your Profile</h3>
+    <p style="background:#fff;padding:1rem 1.5rem;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.05);color:#6c7a89;">No recommendations yet – complete your profile to see tailored suggestions.</p>
+  </section>
+
+  <script>
+    // Animation fallback for browsers without prefers-reduced-motion off
+    document.addEventListener("DOMContentLoaded", () => {
+      const loginForm = document.getElementById("login-form");
+      const loginCard = document.getElementById("login-card");
+      const dashboard = document.getElementById("dashboard");
+
+      // Disable any credential check – demo mode only
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        // Quick fade-out of login card then show dashboard
+        loginCard.style.transition = "opacity 0.6s ease";
+        loginCard.style.opacity = 0;
+        setTimeout(() => {
+          loginCard.style.display = "none";
+          dashboard.style.display = "block";
+          dashboard.style.opacity = 0;
+          dashboard.style.transition = "opacity 0.6s ease";
+          requestAnimationFrame(() => {
+            dashboard.style.opacity = 1;
+          });
+        }, 600);
+      });
+    });
+  </script>
+</body>
+</html>

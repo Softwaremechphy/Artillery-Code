@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ex-Servicemen Career Portal | Indian Defence</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        :root {
+            --primary-color: #1a4d2e;
+            --secondary-color: #4f6f52;
+            --accent-color: #f4a460;
+            --text-light: #e8e8e8;
+            --bg-dark: #0a1612;
+            --card-bg: rgba(26, 77, 46, 0.1);
+            --border-color: rgba(244, 164, 96, 0.3);
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a1612 0%, #1a4d2e 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(244, 164, 96, 0.1) 10px,
+                rgba(244, 164, 96, 0.1) 20px
+            );
+            animation: move 20s linear infinite;
+        }
+
+        @keyframes move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Login Container */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(26, 77, 46, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .military-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        h1, h2, h3 {
+            color: var(--accent-color);
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-light);
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            color: var(--text-light);
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 5px;
+            color: var(--bg-dark);
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #e09040;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 164, 96, 0.3);
+        }
+
+        /* Main App Container */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(26, 77, 46, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            background: none;
+            border: 1px solid var(--accent-color);
+            padding: 8px 20px;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--accent-color);
+            color: var(--bg-dark);
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Job Search Section */
+        .search-container {
+            background: rgba(26, 77, 46, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .search-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .job-results {
+            display: grid;
+            gap: 20px;
+        }
+
+        .job-card {
+            background: rgba(26, 77, 46, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .job-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-color);
+        }
+
+        .job-title {
+            color: var(--accent-color);
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .job-company {
+            color: var(--text-light);
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .job-details {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .apply-btn {
+            background: var(--accent-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: var(--bg-dark);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+            width: auto;
+        }
+
+        .apply-btn:hover {
+            background: #e09040;
+            transform: translateX(5px);
+        }
+
+        /* CV Generator Section */
+        .cv-form {
+            background: rgba(26, 77, 46, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .cv-preview {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 10px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .cv-preview h2,
+        .cv-preview h3 {
+            color: var(--primary-color);
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+        }
+
+        .loader-circle {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--text-light);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+            .search-filters {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Skills Input */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .skill-tag {
+            background: var(--accent-color);
+            color: var(--bg-dark);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .skill-remove {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Message Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--accent-color);
+            color: var(--bg-dark);
+            padding: 15px 25px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            animation: slideInRight 0.5s ease-out;
+            z-index: 1000;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <!-- Login Section -->
+    <div id="loginSection" class="login-container">
+        <div class="login-card">
+            <div class="logo-section">
+                <div class="military-logo">⚔️</div>
+                <h1>Ex-Servicemen Career Portal</h1>
+                <p style="margin-top: 10px; opacity: 0.8;">Indian Defence Forces</p>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="serviceNumber">Service Number</label>
+                    <input type="text" id="serviceNumber" placeholder="Enter your service number" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit">Login</button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 20px; opacity: 0.7; font-size: 14px;">
+                Dedicated to serving those who served the nation
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appContainer" class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div>
+                <h2 style="display: inline-block; margin-right: 20px;">⚔️ Career Portal</h2>
+                <span id="userName" style="color: var(--accent-color);"></span>
+            </div>
+            <div class="nav-links">
+                <button class="nav-link active" onclick="showSection('jobSearch')">Job Search</button>
+                <button class="nav-link" onclick="showSection('cvGenerator')">CV Generator</button>
+                <button class="nav-link" onclick="showSection('profile')">Profile</button>
+                <button class="nav-link" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Job Search Section -->
+        <div id="jobSearch" class="section active">
+            <div class="search-container">
+                <h2 style="margin-bottom: 20px;">AI-Powered Job Search</h2>
+                
+                <div class="search-filters">
+                    <div class="form-group">
+                        <label>Keywords</label>
+                        <input type="text" id="searchKeywords" placeholder="e.g., Security Manager, Admin Officer">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="searchLocation" placeholder="e.g., Delhi, Mumbai">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Experience Level</label>
+                        <select id="experienceLevel">
+                            <option value="">All Levels</option>
+                            <option value="entry">Entry Level (0-2 years)</option>
+                            <option value="mid">Mid Level (3-5 years)</option>
+                            <option value="senior">Senior Level (6+ years)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Job Type</label>
+                        <select id="jobType">
+                            <option value="">All Types</option>
+                            <option value="full-time">Full Time</option>
+                            <option value="part-time">Part Time</option>
+                            <option value="contract">Contract</option>
+                            <option value="consultant">Consultant</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button onclick="searchJobs()">Search Jobs</button>
+            </div>
+            
+            <div id="jobResults" class="job-results"></div>
+        </div>
+
+        <!-- CV Generator Section -->
+        <div id="cvGenerator" class="section">
+            <div class="cv-form">
+                <h2 style="margin-bottom: 20px;">AI-Powered CV Generator</h2>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="cvName" placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="cvEmail" placeholder="Enter your email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="cvPhone" placeholder="Enter your phone number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Service Branch</label>
+                        <select id="cvBranch">
+                            <option value="">Select Branch</option>
+                            <option value="army">Indian Army</option>
+                            <option value="navy">Indian Navy</option>
+                            <option value="airforce">Indian Air Force</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Rank at Retirement</label>
+                        <input type="text" id="cvRank" placeholder="e.g., Subedar Major, Petty Officer">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Years of Service</label>
+                        <input type="text" id="cvYears" placeholder="e.g., 20 years">
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Key Skills (Press Enter after each skill)</label>
+                    <input type="text" id="skillInput" placeholder="Add a skill and press Enter">
+                    <div id="skillsContainer" class="skills-container"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Military Experience Summary</label>
+                    <textarea id="cvExperience" rows="5" placeholder="Describe your military experience, key responsibilities, and achievements"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Job Description (Paste the job description for AI optimization)</label>
+                    <textarea id="jobDescription" rows="5" placeholder="Paste the job description here for AI-optimized CV generation"></textarea>
+                </div>
+                
+                <button onclick="generateCV()">Generate CV</button>
+            </div>
+            
+            <div id="cvPreview" class="cv-preview" style="display: none;"></div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile" class="section">
+            <div class="cv-form">
+                <h2 style="margin-bottom: 20px;">My Profile</h2>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Service Number</label>
+                        <input type="text" id="profileServiceNumber" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="profileName">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="profileEmail">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="profilePhone">
+                    </div>
+                </div>
+                
+                <button onclick="updateProfile()">Update Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loader" class="loader">
+        <div class="loader-circle"></div>
+    </div>
+
+    <!-- Toast Message -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let skills = [];
+
+        // Login Handler
+        function handleLogin(event) {
+            event.preventDefault();
+            const serviceNumber = document.getElementById('serviceNumber').value;
+            const password = document.getElementById('password').value;
+            
+            // Simulate login (in real app, this would be an API call)
+            if (serviceNumber && password) {
+                currentUser = {
+                    serviceNumber: serviceNumber,
+                    name: 'Ex-Serviceman'
+                };
+                
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                document.getElementById('userName').textContent = `Welcome, ${currentUser.name}`;
+                document.getElementById('profileServiceNumber').value = serviceNumber;
+                
+                showToast('Login successful! Welcome to Ex-Servicemen Career Portal');
+                loadInitialJobs();
+            }
+        }
+
+        // Logout Handler
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginForm').reset();
+            showToast('Logged out successfully');
+        }
+
+        // Section Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Job Search Functions
+        function searchJobs() {
+            showLoader();
+            const keywords = document.getElementById('searchKeywords').value;
+            const location = document.getElementById('searchLocation').value;
+            const experience = document.getElementById('experienceLevel').value;
+            const jobType = document.getElementById('jobType').value;
+            
+            // Simulate AI job search
+            setTimeout(() => {
+                const jobs = generateJobResults(keywords, location, experience, jobType);
+                displayJobs(jobs);
+                hideLoader();
+                showToast(`Found ${jobs.length} relevant jobs for Ex-Servicemen`);
+            }, 1500);
+        }
+
+        function loadInitialJobs() {
+            const defaultJobs = [
+                {
+                    title: 'Security Manager',
+                    company: 'Reliance Industries',
+                    location: 'Mumbai',
+                    type: 'Full Time',
+                    experience: 'Senior Level',
+                    description: 'Looking for experienced security professional with military background...',
+                    postedDate: '2 days ago'
+                },
+                {
+                    title: 'Administrative Officer',
+                    company: 'Tata Consultancy Services',
+                    location: 'Delhi',
+                    type: 'Full Time',
+                    experience: 'Mid Level',
+                    description: 'Seeking disciplined professional for administrative role...',
+                    postedDate: '1 week ago'
+                },
+                {
+                    title: 'Operations Manager',
+                    company: 'Amazon India',
+                    location: 'Bangalore',
+                    type: 'Full Time',
+                    experience: 'Senior Level',
+                    description: 'Ex-servicemen preferred for managing large-scale operations...',
+                    postedDate: '3 days ago'
+                }
+            ];
+            
+            displayJobs(defaultJobs);
+        }
+
+        function generateJobResults(keywords, location, experience, jobType) {
+            // Simulate AI-based job matching
+            const jobDatabase = [
+                {
+                    title: 'Security Head',
+                    company: 'Infosys Limited',
+                    location: 'Pune',
+                    type: 'Full Time',
+                    experience: 'Senior Level',
+                    description: 'Leading IT company seeking experienced security professional...',
+                    postedDate: '1 day ago'
+                },
+                {
+                    title: 'Facility Manager',
+                    company: 'DLF Group',
+                    location: 'Gurgaon',
+                    type: 'Full Time',
+                    experience: 'Mid Level',
+                    description: 'Managing large commercial properties, ex-servicemen preferred...',
+                    postedDate: '5 days ago'
+                },
+                {
+                    title: 'Crisis Management Consultant',
+                    company: 'PwC India',
+                    location: 'Mumbai',
+                    type: 'Contract',
+                    experience: 'Senior Level',
+                    description: 'Consulting role for crisis and risk management...',
+                    postedDate: '1 week ago'
+                },
+                {
+                    title: 'Training Manager',
+                    company: 'Mahindra Group',
+                    location: 'Chennai',
+                    type: 'Full Time',
+                    experience: 'Mid Level',
+                    description: 'Corporate training role, military training experience valued...',
+                    postedDate: '4 days ago'
+                },
+                {
+                    title: 'Logistics Coordinator',
+                    company: 'Flipkart',
+                    location: 'Bangalore',
+                    type: 'Full Time',
+                    experience: 'Entry Level',
+                    description: 'Supply chain and logistics management position...',
+                    postedDate: '2 days ago'
+                }
+            ];
+            
+            // Filter based on search criteria
+            let filteredJobs = jobDatabase;
+            
+            if (keywords) {
+                filteredJobs = filteredJobs.filter(job => 
+                    job.title.toLowerCase().includes(keywords.toLowerCase()) ||
+                    job.description.toLowerCase().includes(keywords.toLowerCase())
+                );
+            }
+            
+            if (location) {
+                filteredJobs = filteredJobs.filter(job => 
+                    job.location.toLowerCase().includes(location.toLowerCase())
+                );
+            }
+            
+            if (experience) {
+                filteredJobs = filteredJobs.filter(job => 
+                    job.experience.toLowerCase().includes(experience)
+                );
+            }
+            
+            if (jobType) {
+                filteredJobs = filteredJobs.filter(job => 
+                    job.type.toLowerCase().includes(jobType)
+                );
+            }
+            
+            return filteredJobs;
+        }
+
+        function displayJobs(jobs) {
+            const resultsContainer = document.getElementById('jobResults');
+            resultsContainer.innerHTML = '';
+            
+            if (jobs.length === 0) {
+                resultsContainer.innerHTML = '<p style="text-align: center; opacity: 0.7;">No jobs found matching your criteria. Try adjusting your filters.</p>';
+                return;
+            }
+            
+            jobs.forEach(job => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'job-card';
+                jobCard.innerHTML = `
+                    <h3 class="job-title">${job.title}</h3>
+                    <p class="job-company">${job.company}</p>
+                    <div class="job-details">
+                        <span>📍 ${job.location}</span>
+                        <span>💼 ${job.type}</span>
+                        <span>📊 ${job.experience}</span>
+                        <span>📅 ${job.postedDate}</span>
+                    </div>
+                    <p style="margin-top: 10px; opacity: 0.8;">${job.description}</p>
+                    <button class="apply-btn" onclick="applyForJob('${job.title}', '${job.company}')">Apply Now</button>
+                `;
+                resultsContainer.appendChild(jobCard);
+            });
+        }
+
+        function applyForJob(jobTitle, company) {
+            showToast(`Application submitted for ${jobTitle} at ${company}`);
+        }
+
+        // CV Generator Functions
+        document.getElementById('skillInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addSkill();
+            }
+        });
+
+        function addSkill() {
+            const skillInput = document.getElementById('skillInput');
+            const skill = skillInput.value.trim();
+            
+            if (skill && !skills.includes(skill)) {
+                skills.push(skill);
+                updateSkillsDisplay();
+                skillInput.value = '';
+            }
+        }
+
+        function removeSkill(skill) {
+            skills = skills.filter(s => s !== skill);
+            updateSkillsDisplay();
+        }
+
+        function updateSkillsDisplay() {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = skills.map(skill => `
+                <span class="skill-tag">
+                    ${skill}
+                    <span class="skill-remove" onclick="removeSkill('${skill}')">×</span>
+                </span>
+            `).join('');
+        }
+
+        function generateCV() {
+            showLoader();
+            
+            // Collect form data
+            const cvData = {
+                name: document.getElementById('cvName').value,
+                email: document.getElementById('cvEmail').value,
+                phone: document.getElementById('cvPhone').value,
+                branch: document.getElementById('cvBranch').value,
+                rank: document.getElementById('cvRank').value,
+                years: document.getElementById('cvYears').value,
+                experience: document.getElementById('cvExperience').value,
+                jobDescription: document.getElementById('jobDescription').value,
+                skills: skills
+            };
+            
+            // Validate required fields
+            if (!cvData.name || !cvData.email || !cvData.phone) {
+                hideLoader();
+                showToast('Please fill in all required fields');
+                return;
+            }
+            
+            // Simulate AI CV generation
+            setTimeout(() => {
+                const cv = generateAIOptimizedCV(cvData);
+                displayCV(cv);
+                hideLoader();
+                showToast('CV generated successfully!');
+            }, 2000);
+        }
+
+        function generateAIOptimizedCV(data) {
+            // Simulate AI optimization based on job description
+            let optimizedSummary = `Highly disciplined and dedicated ex-serviceman with ${data.years || '15+ years'} of exemplary service in the ${data.branch || 'Indian Armed Forces'}. `;
+            
+            if (data.jobDescription.toLowerCase().includes('security')) {
+                optimizedSummary += 'Extensive experience in security operations, risk assessment, and crisis management. ';
+            }
+            
+            if (data.jobDescription.toLowerCase().includes('management')) {
+                optimizedSummary += 'Proven leadership capabilities with experience in team management, strategic planning, and operational excellence. ';
+            }
+            
+            if (data.jobDescription.toLowerCase().includes('admin')) {
+                optimizedSummary += 'Strong administrative and organizational skills with attention to detail and process optimization. ';
+            }
+            
+            optimizedSummary += 'Ready to bring military precision and dedication to the corporate sector.';
+            
+            // Generate military achievements based on rank and branch
+            const achievements = generateMilitaryAchievements(data.rank, data.branch);
+            
+            // Generate transferable skills
+            const transferableSkills = generateTransferableSkills(data.skills, data.jobDescription);
+            
+            return {
+                name: data.name,
+                email: data.email,
+                phone: data.phone,
+                summary: optimizedSummary,
+                militaryService: {
+                    branch: data.branch,
+                    rank: data.rank,
+                    years: data.years
+                },
+                skills: transferableSkills,
+                achievements: achievements,
+                experience: data.experience
+            };
+        }
+
+        function generateMilitaryAchievements(rank, branch) {
+            const achievements = [
+                'Led and managed teams of 50+ personnel in high-pressure situations',
+                'Implemented strategic operational plans resulting in enhanced efficiency',
+                'Received commendations for exceptional service and leadership',
+                'Managed logistics and resources worth crores of rupees',
+                'Trained and mentored junior personnel in various specialized skills'
+            ];
+            
+            return achievements.slice(0, 3);
+        }
+
+        function generateTransferableSkills(userSkills, jobDescription) {
+            const militaryToCorpSkills = {
+                'Leadership': 'Team Leadership & People Management',
+                'Tactical Planning': 'Strategic Planning & Execution',
+                'Logistics': 'Supply Chain & Resource Management',
+                'Communication': 'Stakeholder Communication & Reporting',
+                'Discipline': 'Process Adherence & Quality Control',
+                'Security': 'Risk Management & Security Operations'
+            };
+            
+            let transferableSkills = [...userSkills];
+            
+            // Add relevant skills based on job description
+            if (jobDescription.toLowerCase().includes('project')) {
+                transferableSkills.push('Project Management');
+            }
+            if (jobDescription.toLowerCase().includes('team')) {
+                transferableSkills.push('Team Building');
+            }
+            if (jobDescription.toLowerCase().includes('operations')) {
+                transferableSkills.push('Operations Management');
+            }
+            
+            return transferableSkills;
+        }
+
+        function displayCV(cvData) {
+            const cvPreview = document.getElementById('cvPreview');
+            cvPreview.style.display = 'block';
+            
+            cvPreview.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h1 style="color: var(--primary-color); margin-bottom: 10px;">${cvData.name}</h1>
+                    <p style="font-size: 16px;">
+                        📧 ${cvData.email} | 📱 ${cvData.phone}
+                    </p>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 5px; margin-bottom: 15px;">
+                        Professional Summary
+                    </h3>
+                    <p style="line-height: 1.6;">${cvData.summary}</p>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 5px; margin-bottom: 15px;">
+                        Military Service
+                    </h3>
+                    <p><strong>Branch:</strong> ${cvData.militaryService.branch || 'Indian Armed Forces'}</p>
+                    <p><strong>Rank:</strong> ${cvData.militaryService.rank || 'Not specified'}</p>
+                    <p><strong>Years of Service:</strong> ${cvData.militaryService.years || 'Not specified'}</p>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 5px; margin-bottom: 15px;">
+                        Core Competencies
+                    </h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        ${cvData.skills.map(skill => `
+                            <span style="background: #f0f0f0; padding: 5px 15px; border-radius: 20px; font-size: 14px;">
+                                ${skill}
+                            </span>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 5px; margin-bottom: 15px;">
+                        Key Achievements
+                    </h3>
+                    <ul style="line-height: 1.8;">
+                        ${cvData.achievements.map(achievement => `
+                            <li>${achievement}</li>
+                        `).join('')}
+                    </ul>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 5px; margin-bottom: 15px;">
+                        Military Experience
+                    </h3>
+                    <p style="line-height: 1.6;">${cvData.experience || 'Detailed military experience available upon request.'}</p>
+                </div>
+                
+                <div style="text-align: center; margin-top: 40px;">
+                    <button onclick="downloadCV()" style="background: var(--primary-color); color: white; padding: 10px 30px; border: none; border-radius: 5px; cursor: pointer;">
+                        Download CV
+                    </button>
+                    <button onclick="printCV()" style="background: var(--secondary-color); color: white; padding: 10px 30px; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">
+                        Print CV
+                    </button>
+                </div>
+            `;
+            
+            // Scroll to CV preview
+            cvPreview.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function downloadCV() {
+            showToast('Downloading CV... (Feature will be implemented with backend)');
+        }
+
+        function printCV() {
+            window.print();
+        }
+
+        // Profile Functions
+        function updateProfile() {
+            showLoader();
+            
+            const profileData = {
+                name: document.getElementById('profileName').value,
+                email: document.getElementById('profileEmail').value,
+                phone: document.getElementById('profilePhone').value
+            };
+            
+            // Simulate profile update
+            setTimeout(() => {
+                if (profileData.name) {
+                    currentUser.name = profileData.name;
+                    document.getElementById('userName').textContent = `Welcome, ${currentUser.name}`;
+                }
+                
+                hideLoader();
+                showToast('Profile updated successfully!');
+            }, 1000);
+        }
+
+        // Utility Functions
+        function showLoader() {
+            document.getElementById('loader').style.display = 'block';
+        }
+
+        function hideLoader() {
+            document.getElementById('loader').style.display = 'none';
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add some initial animation
+            const loginCard = document.querySelector('.login-card');
+            if (loginCard) {
+                loginCard.style.opacity = '0';
+                setTimeout(() => {
+                    loginCard.style.opacity = '1';
+                }, 100);
+            }
+        });
+
+        // Prevent form submission on Enter in search fields
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                const form = e.target.closest('form');
+                if (!form) {
+                    e.preventDefault();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

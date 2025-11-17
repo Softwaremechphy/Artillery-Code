@@ -1,0 +1,52 @@
+const { useEffect } = require('react');
+
+const Checking = () => {
+    const defaultZoomLevel = 10;
+
+    useEffect(() => {
+        // Your effect logic here
+    }, []);
+
+    return <div>Checking Component</div>;
+};
+
+export default Checking;
+
+const KillFeed = () => {
+    const multiKillCounts = 0;
+
+    useEffect(() => {
+        // Your effect logic here
+    }, []);
+
+    return <div>Kill Feed Component</div>;
+};
+
+export default KillFeed;
+
+const MapOverlay = () => {
+    const Upload = () => {};
+    const Palette = () => {};
+    const Plus = () => {};
+    const mapBounds = {};
+
+    useEffect(() => {
+        // Your effect logic here
+    }, []);
+
+    return <div>Map Overlay Component</div>;
+};
+
+export default MapOverlay;
+
+const MapSection = () => {
+    return <div>Map Section Component</div>;
+};
+
+export default MapSection;
+
+const StatsTable = () => {
+    return <div>Stats Table Component</div>;
+};
+
+export default StatsTable;
