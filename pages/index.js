@@ -1,10 +1,16 @@
+
+
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import styles from "../styles/rtm.module.css";
-import Sidebar from "../components/Sidebar";
-import KillFeed from "../components/KillFeed";
-import StatsTable from "../components/StatsTable";
-  
+
+import Keyboard from "react-simple-keyboard";
+import "react-simple-keyboard/build/css/index.css";
+
+// import Sidebar from "../components/Sidebar";
+// import KillFeed from "../components/KillFeed";
+// import StatsTable from "../components/StatsTable";
+
 import { WS_CONFIG } from "../config";
 import Link from "next/link";
 
@@ -16,16 +22,22 @@ const MapSection = dynamic(() => import("../components/MapSection"), {
 export default function RealTimeMonitoring() {
   const [soldiers, setSoldiers] = useState([]);
   const [selectedGunId, setSelectedGunId] = useState(null);
-  
+
   // Modal state
   const [showModal, setShowModal] = useState(false);
   const [corrections, setCorrections] = useState([
-    { gun_id: "", x: "", y: "", z: "" }
+    { gun_id: "", x: "", y: "", z: "" },
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showError, setShowError] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  // 🔥 VIRTUAL KEYBOARD — ADDED CODE (START)
+  const [showKeyboard, setShowKeyboard] = useState(false);
+  const [activeInputIndex, setActiveInputIndex] = useState(null);
+  const keyboardRef = useRef(null);
+  // 🔥 VIRTUAL KEYBOARD — ADDED CODE (END)
 
   useEffect(() => {
     // Connect to WebSocket for soldier data
@@ -36,7 +48,9 @@ export default function RealTimeMonitoring() {
         const data = JSON.parse(message.data);
 
         setSoldiers((prev) => {
-          const filtered = prev.filter((s) => s.soldier_id !== data.soldier_id);
+          const filtered = prev.filter(
+            (s) => s.soldier_id !== data.soldier_id
+          );
           return [
             ...filtered,
             { ...data, lastUpdate: new Date().toISOString() },
@@ -52,6 +66,29 @@ export default function RealTimeMonitoring() {
     };
   }, []);
 
+  // 🔥 VIRTUAL KEYBOARD — CLICK OUTSIDE TO HIDE (START)
+  useEffect(() => {
+    if (!showKeyboard) return;
+
+    const handleClickOutside = (event) => {
+      const target = event.target;
+
+      const isGunInput = target.closest('[data-gun-input="true"]');
+      const isKeyboard =
+        keyboardRef.current && keyboardRef.current.contains(target);
+
+      // If click is NOT on a Gun ID input and NOT on the keyboard -> hide it
+      if (!isGunInput && !isKeyboard) {
+        setShowKeyboard(false);
+        setActiveInputIndex(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showKeyboard]);
+  // 🔥 VIRTUAL KEYBOARD — CLICK OUTSIDE TO HIDE (END)
+
   const handleSelectGun = (gunId) => {
     setSelectedGunId((prevId) => (prevId === gunId ? null : gunId));
   };
@@ -62,7 +99,11 @@ export default function RealTimeMonitoring() {
 
   const handleRemoveCorrection = (index) => {
     const newCorrections = corrections.filter((_, i) => i !== index);
-    setCorrections(newCorrections.length ? newCorrections : [{ gun_id: "", x: "", y: "", z: "" }]);
+    setCorrections(
+      newCorrections.length
+        ? newCorrections
+        : [{ gun_id: "", x: "", y: "", z: "" }]
+    );
   };
 
   const handleCorrectionChange = (index, field, value) => {
@@ -83,10 +124,35 @@ export default function RealTimeMonitoring() {
     setCorrections([{ gun_id: "", x: "", y: "", z: "" }]);
   };
 
+  // 🔥 VIRTUAL KEYBOARD — HANDLERS (START)
+  const onKeyboardInput = (input) => {
+    if (activeInputIndex === null) return;
+    handleCorrectionChange(activeInputIndex, "gun_id", input);
+  };
+
+  const onKeyPress = (button) => {
+    if (activeInputIndex === null) return;
+
+    if (button === "{bksp}") {
+      const current = corrections[activeInputIndex].gun_id || "";
+      handleCorrectionChange(
+        activeInputIndex,
+        "gun_id",
+        current.slice(0, -1)
+      );
+    }
+
+    if (button === "{space}") {
+      const current = corrections[activeInputIndex].gun_id || "";
+      handleCorrectionChange(activeInputIndex, "gun_id", current + " ");
+    }
+  };
+  // 🔥 VIRTUAL KEYBOARD — HANDLERS (END)
+
   const handleSubmitCorrections = async () => {
     // Filter valid corrections
-    const validCorrections = corrections.filter(c => 
-      c.gun_id && (c.x !== "" || c.y !== "" || c.z !== "")
+    const validCorrections = corrections.filter(
+      (c) => c.gun_id && (c.x !== "" || c.y !== "" || c.z !== "")
     );
 
     if (validCorrections.length === 0) {
@@ -97,29 +163,32 @@ export default function RealTimeMonitoring() {
     }
 
     // Convert string values to numbers
-    const formattedCorrections = validCorrections.map(c => ({
+    const formattedCorrections = validCorrections.map((c) => ({
       gun_id: c.gun_id,
       x: parseFloat(c.x) || 0,
       y: parseFloat(c.y) || 0,
-      z: parseFloat(c.z) || 0
+      z: parseFloat(c.z) || 0,
     }));
 
     setIsSubmitting(true);
 
     const apiUrl = `/api/zigbee-override`;
     console.log("🔍 Attempting to connect to:", apiUrl);
-    console.log("📦 Payload:", JSON.stringify({ corrections: formattedCorrections }, null, 2));
+    console.log(
+      "📦 Payload:",
+      JSON.stringify({ corrections: formattedCorrections }, null, 2)
+    );
 
     try {
       // Send to Python FastAPI server
       const response = await fetch(apiUrl, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          "Content-Type": "application/json",
+          Accept: "application/json",
         },
         body: JSON.stringify({ corrections: formattedCorrections }),
-        mode: 'cors', // Explicitly set CORS mode
+        mode: "cors", // Explicitly set CORS mode
       });
 
       console.log("📡 Response status:", response.status);
@@ -127,7 +196,7 @@ export default function RealTimeMonitoring() {
 
       const result = await response.json();
       console.log("📡 Response data:", result);
-      
+
       if (response.ok && result.success) {
         console.log("✅ Corrections sent successfully:", result);
         setShowSuccess(true);
@@ -147,7 +216,9 @@ export default function RealTimeMonitoring() {
       console.error("❌ Error name:", error.name);
       console.error("❌ Error message:", error.message);
       console.error("❌ API URL was:", apiUrl);
-      setErrorMessage(`Cannot connect to server at ${apiUrl}. Check Python server is running.`);
+      setErrorMessage(
+        `Cannot connect to server at ${apiUrl}. Check Python server is running.`
+      );
       setShowError(true);
       setTimeout(() => setShowError(false), 5000);
     } finally {
@@ -162,13 +233,7 @@ export default function RealTimeMonitoring() {
       </Link>
 
       <div className={styles.container}>
-        <div className={styles.leftContainer}>
-          <Sidebar
-            soldiers={soldiers}
-            selectedSoldierId={selectedGunId}
-            onSelectSoldier={handleSelectGun}
-          />
-        </div>
+        {/* LEFT SECTION REMOVED */}
 
         <div className={styles.rightContainer}>
           <div className={styles.mapContainer}>
@@ -178,14 +243,7 @@ export default function RealTimeMonitoring() {
             />
           </div>
 
-          <div className={styles.bottomSection}>
-            <div className={styles.killFeed}>
-              <KillFeed />
-            </div>
-            <div className={styles.statsTable}>
-              <StatsTable />
-            </div>
-          </div>
+          {/* BOTTOM SECTION REMOVED */}
         </div>
       </div>
 
@@ -209,7 +267,7 @@ export default function RealTimeMonitoring() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          transition: "all 0.3s ease"
+          transition: "all 0.3s ease",
         }}
         onMouseEnter={(e) => {
           e.target.style.transform = "scale(1.1)";
@@ -239,7 +297,7 @@ export default function RealTimeMonitoring() {
             justifyContent: "center",
             zIndex: 2000,
             backdropFilter: "blur(4px)",
-            animation: "fadeIn 0.2s ease"
+            animation: "fadeIn 0.2s ease",
           }}
           onClick={() => setShowModal(false)}
         >
@@ -254,20 +312,30 @@ export default function RealTimeMonitoring() {
               overflow: "auto",
               boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
               border: "1px solid #3a3a4e",
-              animation: "slideUp 0.3s ease"
+              animation: "slideUp 0.3s ease",
             }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div style={{ 
-              display: "flex", 
-              justifyContent: "space-between", 
-              alignItems: "center", 
-              marginBottom: "10px",
-              borderBottom: "2px solid #ff6b35",
-              paddingBottom: "15px"
-            }}>
-              <h2 style={{ color: "#fff", margin: 0, display: "flex", alignItems: "center", gap: "10px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "10px",
+                borderBottom: "2px solid #ff6b35",
+                paddingBottom: "15px",
+              }}
+            >
+              <h2
+                style={{
+                  color: "#fff",
+                  margin: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
                 <span style={{ fontSize: "24px" }}>🎯</span>
                 Gun Position Corrections
               </h2>
@@ -281,7 +349,7 @@ export default function RealTimeMonitoring() {
                   cursor: "pointer",
                   padding: "0",
                   width: "30px",
-                  height: "30px"
+                  height: "30px",
                 }}
               >
                 ×
@@ -289,22 +357,27 @@ export default function RealTimeMonitoring() {
             </div>
 
             {/* Info Banner */}
-            <div style={{
-              backgroundColor: "#2a2a3e",
-              padding: "12px 15px",
-              borderRadius: "6px",
-              marginBottom: "20px",
-              border: "1px solid #3a3a4e",
-              display: "flex",
-              alignItems: "center",
-              gap: "10px"
-            }}>
+            <div
+              style={{
+                backgroundColor: "#2a2a3e",
+                padding: "12px 15px",
+                borderRadius: "6px",
+                marginBottom: "20px",
+                border: "1px solid #3a3a4e",
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+              }}
+            >
               <span style={{ fontSize: "18px" }}>ℹ️</span>
               <span style={{ color: "#aaa", fontSize: "14px" }}>
-                Enter angular corrections in degrees. Positive values rotate clockwise/upward.
-                {selectedGunId && <span style={{ color: "#ff6b35", marginLeft: "5px" }}>
-                  Selected Gun: {selectedGunId}
-                </span>}
+                Enter angular corrections in degrees. Positive values rotate
+                clockwise/upward.
+                {selectedGunId && (
+                  <span style={{ color: "#ff6b35", marginLeft: "5px" }}>
+                    Selected Gun: {selectedGunId}
+                  </span>
+                )}
               </span>
             </div>
 
@@ -319,7 +392,7 @@ export default function RealTimeMonitoring() {
                     borderRadius: "8px",
                     marginBottom: "15px",
                     border: "1px solid #3a3a4e",
-                    transition: "all 0.2s ease"
+                    transition: "all 0.2s ease",
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.borderColor = "#ff6b35";
@@ -328,20 +401,37 @@ export default function RealTimeMonitoring() {
                     e.currentTarget.style.borderColor = "#3a3a4e";
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }}>
-                    <h4 style={{ color: "#ff6b35", margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span style={{ 
-                        backgroundColor: "#ff6b35", 
-                        color: "white", 
-                        borderRadius: "50%", 
-                        width: "24px", 
-                        height: "24px", 
-                        display: "flex", 
-                        alignItems: "center", 
-                        justifyContent: "center",
-                        fontSize: "12px",
-                        fontWeight: "bold"
-                      }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "15px",
+                    }}
+                  >
+                    <h4
+                      style={{
+                        color: "#ff6b35",
+                        margin: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
+                      <span
+                        style={{
+                          backgroundColor: "#ff6b35",
+                          color: "white",
+                          borderRadius: "50%",
+                          width: "24px",
+                          height: "24px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: "12px",
+                          fontWeight: "bold",
+                        }}
+                      >
                         {index + 1}
                       </span>
                       Entry {index + 1}
@@ -357,7 +447,7 @@ export default function RealTimeMonitoring() {
                             borderRadius: "4px",
                             padding: "5px 12px",
                             cursor: "pointer",
-                            fontSize: "12px"
+                            fontSize: "12px",
                           }}
                           title="Use selected gun"
                         >
@@ -374,7 +464,7 @@ export default function RealTimeMonitoring() {
                             borderRadius: "4px",
                             padding: "5px 12px",
                             cursor: "pointer",
-                            fontSize: "12px"
+                            fontSize: "12px",
                           }}
                         >
                           🗑️ Remove
@@ -384,13 +474,38 @@ export default function RealTimeMonitoring() {
                   </div>
 
                   <div style={{ marginBottom: "12px" }}>
-                    <label style={{ color: "#aaa", display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: "500" }}>
+                    <label
+                      style={{
+                        color: "#ada8a8ff",
+                        display: "block",
+                        marginBottom: "6px",
+                        fontSize: "13px",
+                        fontWeight: "500",
+                      }}
+                    >
                       🎯 Gun ID *
                     </label>
                     <input
                       type="text"
                       value={correction.gun_id}
-                      onChange={(e) => handleCorrectionChange(index, "gun_id", e.target.value)}
+                      data-gun-input="true" // 🔥 VIRTUAL KEYBOARD TARGET
+                      onChange={(e) =>
+                        handleCorrectionChange(
+                          index,
+                          "gun_id",
+                          e.target.value
+                        )
+                      }
+                      onFocus={(e) => {
+                        // 🔥 VIRTUAL KEYBOARD — SHOW ON FOCUS
+                        setActiveInputIndex(index);
+                        setShowKeyboard(true);
+                        e.target.style.borderColor = "#ff6b35";
+                      }}
+                      onBlur={(e) => {
+                        // keep border behavior same as before
+                        e.target.style.borderColor = "#444";
+                      }}
                       placeholder="e.g., GUN001, ARTILLERY-01"
                       style={{
                         width: "100%",
@@ -401,48 +516,74 @@ export default function RealTimeMonitoring() {
                         color: "#fff",
                         fontSize: "14px",
                         outline: "none",
-                        transition: "border-color 0.2s"
+                        transition: "border-color 0.2s",
                       }}
-                      onFocus={(e) => e.target.style.borderColor = "#ff6b35"}
-                      onBlur={(e) => e.target.style.borderColor = "#444"}
                     />
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px" }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr 1fr",
+                      gap: "12px",
+                    }}
+                  >
                     <div>
-                      <label style={{ color: "#aaa", display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: "500" }}>
+                      <label
+                        style={{
+                          color: "#aaa",
+                          display: "block",
+                          marginBottom: "6px",
+                          fontSize: "13px",
+                          fontWeight: "500",
+                        }}
+                      >
                         ↔️ X Axis (°)
                       </label>
                       <input
                         type="number"
                         step="0.01"
                         value={correction.x}
-                        onChange={(e) => handleCorrectionChange(index, "x", e.target.value)}
+                        onChange={(e) =>
+                          handleCorrectionChange(index, "x", e.target.value)
+                        }
                         placeholder="±0.00°"
                         style={{
                           width: "100%",
                           padding: "10px 12px",
                           backgroundColor: "#1e1e2e",
-                          border: "1px solid #444",
-                          borderRadius: "6px",
+                          //border: "1px solid "#a11515ff",
+                          //borderRadius: "6px",
                           color: "#fff",
                           fontSize: "14px",
                           outline: "none",
-                          transition: "border-color 0.2s"
+                          transition: "border-color 0.2s",
                         }}
-                        onFocus={(e) => e.target.style.borderColor = "#ff6b35"}
-                        onBlur={(e) => e.target.style.borderColor = "#444"}
+                        onFocus={(e) =>
+                          (e.target.style.borderColor = "#ff6b35")
+                        }
+                        onBlur={(e) => (e.target.style.borderColor = "#444")}
                       />
                     </div>
                     <div>
-                      <label style={{ color: "#aaa", display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: "500" }}>
+                      <label
+                        style={{
+                          color: "#aaa",
+                          display: "block",
+                          marginBottom: "6px",
+                          fontSize: "13px",
+                          fontWeight: "500",
+                        }}
+                      >
                         ↕️ Y Axis (°)
                       </label>
                       <input
                         type="number"
                         step="0.01"
                         value={correction.y}
-                        onChange={(e) => handleCorrectionChange(index, "y", e.target.value)}
+                        onChange={(e) =>
+                          handleCorrectionChange(index, "y", e.target.value)
+                        }
                         placeholder="±0.00°"
                         style={{
                           width: "100%",
@@ -453,21 +594,33 @@ export default function RealTimeMonitoring() {
                           color: "#fff",
                           fontSize: "14px",
                           outline: "none",
-                          transition: "border-color 0.2s"
+                          transition: "border-color 0.2s",
                         }}
-                        onFocus={(e) => e.target.style.borderColor = "#ff6b35"}
-                        onBlur={(e) => e.target.style.borderColor = "#444"}
+                        onFocus={(e) =>
+                          (e.target.style.borderColor = "#ff6b35")
+                        }
+                        onBlur={(e) => (e.target.style.borderColor = "#444")}
                       />
                     </div>
                     <div>
-                      <label style={{ color: "#aaa", display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: "500" }}>
+                      <label
+                        style={{
+                          color: "#aaa",
+                          display: "block",
+                          marginBottom: "6px",
+                          fontSize: "13px",
+                          fontWeight: "500",
+                        }}
+                      >
                         ⬆️ Z Axis (°)
                       </label>
                       <input
                         type="number"
                         step="0.01"
                         value={correction.z}
-                        onChange={(e) => handleCorrectionChange(index, "z", e.target.value)}
+                        onChange={(e) =>
+                          handleCorrectionChange(index, "z", e.target.value)
+                        }
                         placeholder="±0.00°"
                         style={{
                           width: "100%",
@@ -478,10 +631,12 @@ export default function RealTimeMonitoring() {
                           color: "#fff",
                           fontSize: "14px",
                           outline: "none",
-                          transition: "border-color 0.2s"
+                          transition: "border-color 0.2s",
                         }}
-                        onFocus={(e) => e.target.style.borderColor = "#ff6b35"}
-                        onBlur={(e) => e.target.style.borderColor = "#444"}
+                        onFocus={(e) =>
+                          (e.target.style.borderColor = "#ff6b35")
+                        }
+                        onBlur={(e) => (e.target.style.borderColor = "#444")}
                       />
                     </div>
                   </div>
@@ -490,7 +645,9 @@ export default function RealTimeMonitoring() {
             </div>
 
             {/* Action Buttons */}
-            <div style={{ display: "flex", gap: "10px", marginBottom: "15px" }}>
+            <div
+              style={{ display: "flex", gap: "10px", marginBottom: "15px" }}
+            >
               <button
                 onClick={handleAddCorrection}
                 style={{
@@ -502,7 +659,7 @@ export default function RealTimeMonitoring() {
                   borderRadius: "6px",
                   cursor: "pointer",
                   fontWeight: "500",
-                  transition: "all 0.2s"
+                  transition: "all 0.2s",
                 }}
                 onMouseEnter={(e) => {
                   e.target.style.backgroundColor = "#5a5a7e";
@@ -526,7 +683,7 @@ export default function RealTimeMonitoring() {
                   borderRadius: "6px",
                   cursor: "pointer",
                   fontWeight: "500",
-                  transition: "all 0.2s"
+                  transition: "all 0.2s",
                 }}
                 onMouseEnter={(e) => {
                   e.target.style.backgroundColor = "#666";
@@ -560,13 +717,14 @@ export default function RealTimeMonitoring() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: "8px"
+                  gap: "8px",
                 }}
                 onMouseEnter={(e) => {
                   if (!isSubmitting) {
                     e.target.style.backgroundColor = "#ff8555";
                     e.target.style.transform = "translateY(-2px)";
-                    e.target.style.boxShadow = "0 4px 12px rgba(255, 107, 53, 0.4)";
+                    e.target.style.boxShadow =
+                      "0 4px 12px rgba(255, 107, 53, 0.4)";
                   }
                 }}
                 onMouseLeave={(e) => {
@@ -595,7 +753,7 @@ export default function RealTimeMonitoring() {
                   cursor: isSubmitting ? "not-allowed" : "pointer",
                   fontWeight: "500",
                   fontSize: "15px",
-                  transition: "all 0.2s"
+                  transition: "all 0.2s",
                 }}
                 onMouseEnter={(e) => {
                   if (!isSubmitting) {
@@ -615,31 +773,51 @@ export default function RealTimeMonitoring() {
             </div>
 
             {/* Statistics Footer */}
-            <div style={{
-              marginTop: "20px",
-              padding: "12px",
-              backgroundColor: "#2a2a3e",
-              borderRadius: "6px",
-              display: "flex",
-              justifyContent: "space-around",
-              fontSize: "13px",
-              color: "#aaa"
-            }}>
+            <div
+              style={{
+                marginTop: "20px",
+                padding: "12px",
+                backgroundColor: "#2a2a3e",
+                borderRadius: "6px",
+                display: "flex",
+                justifyContent: "space-around",
+                fontSize: "13px",
+                color: "#aaa",
+              }}
+            >
               <div style={{ textAlign: "center" }}>
-                <div style={{ color: "#ff6b35", fontWeight: "bold", fontSize: "18px" }}>
+                <div
+                  style={{
+                    color: "#ff6b35",
+                    fontWeight: "bold",
+                    fontSize: "18px",
+                  }}
+                >
                   {corrections.length}
                 </div>
                 <div>Total Entries</div>
               </div>
               <div style={{ textAlign: "center" }}>
-                <div style={{ color: "#4a9eff", fontWeight: "bold", fontSize: "18px" }}>
-                  {corrections.filter(c => c.gun_id).length}
+                <div
+                  style={{
+                    color: "#4a9eff",
+                    fontWeight: "bold",
+                    fontSize: "18px",
+                  }}
+                >
+                  {corrections.filter((c) => c.gun_id).length}
                 </div>
                 <div>With Gun ID</div>
               </div>
               <div style={{ textAlign: "center" }}>
-                <div style={{ color: "#4ade80", fontWeight: "bold", fontSize: "18px" }}>
-                  {corrections.filter(c => c.x || c.y || c.z).length}
+                <div
+                  style={{
+                    color: "#4ade80",
+                    fontWeight: "bold",
+                    fontSize: "18px",
+                  }}
+                >
+                  {corrections.filter((c) => c.x || c.y || c.z).length}
                 </div>
                 <div>With Corrections</div>
               </div>
@@ -650,22 +828,24 @@ export default function RealTimeMonitoring() {
 
       {/* Success Toast */}
       {showSuccess && (
-        <div style={{
-          position: "fixed",
-          top: "20px",
-          right: "20px",
-          backgroundColor: "#4ade80",
-          color: "white",
-          padding: "16px 24px",
-          borderRadius: "8px",
-          boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-          zIndex: 3000,
-          display: "flex",
-          alignItems: "center",
-          gap: "12px",
-          fontWeight: "500",
-          animation: "slideInRight 0.3s ease"
-        }}>
+        <div
+          style={{
+            position: "fixed",
+            top: "20px",
+            right: "20px",
+            backgroundColor: "#4ade80",
+            color: "white",
+            padding: "16px 24px",
+            borderRadius: "8px",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+            zIndex: 3000,
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            fontWeight: "500",
+            animation: "slideInRight 0.3s ease",
+          }}
+        >
           <span style={{ fontSize: "24px" }}>✅</span>
           Corrections sent successfully!
         </div>
@@ -673,38 +853,82 @@ export default function RealTimeMonitoring() {
 
       {/* Error Toast */}
       {showError && (
-        <div style={{
-          position: "fixed",
-          top: "20px",
-          right: "20px",
-          backgroundColor: "#ff4444",
-          color: "white",
-          padding: "16px 24px",
-          borderRadius: "8px",
-          boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-          zIndex: 3000,
-          display: "flex",
-          alignItems: "center",
-          gap: "12px",
-          fontWeight: "500",
-          animation: "slideInRight 0.3s ease"
-        }}>
+        <div
+          style={{
+            position: "fixed",
+            top: "20px",
+            right: "20px",
+            backgroundColor: "#ff4444",
+            color: "white",
+            padding: "16px 24px",
+            borderRadius: "8px",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+            zIndex: 3000,
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            fontWeight: "500",
+            animation: "slideInRight 0.3s ease",
+          }}
+        >
           <span style={{ fontSize: "24px" }}>❌</span>
           {errorMessage}
         </div>
       )}
 
+      {/* 🔥 VIRTUAL KEYBOARD — ADDED CODE (START) */}
+      {showKeyboard && (
+        <div
+          ref={keyboardRef}
+          style={{
+            position: "fixed",
+            bottom: 0,
+            left: 0,
+            width: "100%",
+            backgroundColor: "#1e1e2e",
+            padding: "10px 0",
+            borderTop: "2px solid #ff6b35",
+            zIndex: 4000,
+          }}
+        >
+          <Keyboard
+            onChange={onKeyboardInput}
+            onKeyPress={onKeyPress}
+            layout={{
+              default: [
+                "A B C D E F G H I J",
+                "K L M N O P Q R S T",
+                "U V W X Y Z",
+                "0 1 2 3 4 5 6 7 8 9",
+                "{space} {bksp}",
+                ". -",
+              ],
+            }}
+            display={{
+              "{bksp}": "⌫",
+              "{space}": "SPACE",
+            }}
+            theme="hg-theme-default dark-theme"
+          />
+        </div>
+      )}
+      {/* 🔥 VIRTUAL KEYBOARD — ADDED CODE (END) */}
+
       <style jsx>{`
         @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
         }
         @keyframes slideUp {
-          from { 
+          from {
             opacity: 0;
             transform: translateY(20px);
           }
-          to { 
+          to {
             opacity: 1;
             transform: translateY(0);
           }
@@ -718,6 +942,20 @@ export default function RealTimeMonitoring() {
             opacity: 1;
             transform: translateX(0);
           }
+        }
+
+        /* 🔥 VIRTUAL KEYBOARD THEME EXTRA STYLES */
+        :global(.dark-theme) {
+          background: #1e1e2e !important;
+          color: white !important;
+        }
+        :global(.hg-button) {
+          background: #2a2a3e !important;
+          color: #fff !important;
+          border: 1px solid #444 !important;
+        }
+        :global(.hg-button:active) {
+          background: #ff6b35 !important;
         }
       `}</style>
     </div>

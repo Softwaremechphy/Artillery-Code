@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import styles from "../styles/rtm.smodule.css";
+import styles from "../styles/ktm.module.css";
 import { WS_CONFIG } from "../config";
 
 

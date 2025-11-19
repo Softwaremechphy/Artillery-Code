@@ -15,7 +15,9 @@
     "moment": "^2.30.1",
     "next": "^15.3.2",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-simple-keyboard": "^3.8.134",
+    "simple-keyboard-layouts": "^3.4.140"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

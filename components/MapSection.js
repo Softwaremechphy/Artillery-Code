@@ -1112,7 +1112,7 @@ ${formatWGS84(s.gps.latitude, s.gps.longitude)}
         .fullscreen-button {
           position: absolute;
           top: 70px;
-          right: 270px;
+          left: 10px;
           z-index: 1000;
           background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
           border: none;
